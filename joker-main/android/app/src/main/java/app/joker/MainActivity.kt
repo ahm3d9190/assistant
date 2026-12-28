@@ -1884,6 +1884,22 @@ class MainActivity : Activity() {
                 previewSelectedVoice("مرحباً، أنا جوكر. هذا نموذج لمعاينة الصوت المحدد.")
             }, lp(bottom = 6))
         }
+        if (prefs.provider == "openai_realtime") {
+            val openAiVoices = listOf("alloy", "ash", "ballad", "coral", "echo", "sage", "shimmer", "verse", "marin", "cedar")
+            ttsExtra.addView(rowLabel(getString(R.string.label_openai_voice)), lp(top = 8, bottom = 6))
+            ttsExtra.addView(pickerField(prefs.openaiVoice) {
+                AlertDialog.Builder(this, dialogTheme)
+                    .setTitle(getString(R.string.label_openai_voice))
+                    .setSingleChoiceItems(openAiVoices.toTypedArray(), openAiVoices.indexOf(prefs.openaiVoice).coerceAtLeast(0)) { dialog, which ->
+                        dialog.dismiss()
+                        prefs.openaiVoice = openAiVoices[which]
+                        AgentService.instance?.applySettings()
+                        renderVoiceControls()
+                    }
+                    .setNegativeButton(getString(R.string.btn_cancel), null)
+                    .show()
+            }, lp(bottom = 6))
+        }
         if (prefs.ttsMode == "system") {
             val engines = settingsTtsPreview?.installedEngines().orEmpty()
             val currentEngine = engines.firstOrNull { it.first == prefs.ttsEnginePkg }
@@ -1900,6 +1916,8 @@ class MainActivity : Activity() {
                         .setSingleChoiceItems(labels, selected) { dialog, which ->
                             dialog.dismiss()
                             prefs.ttsEnginePkg = choices[which].first
+                            settingsTtsPreview?.release()
+                            settingsTtsPreview = TtsEngine(this, prefs)
                             AgentService.instance?.applySettings()
                             renderVoiceControls()
                         }
