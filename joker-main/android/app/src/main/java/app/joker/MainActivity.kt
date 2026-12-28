@@ -1883,7 +1883,7 @@ class MainActivity : Activity() {
                     .show()
             }, lp(bottom = 6))
             ttsExtra.addView(setupLink(getString(R.string.btn_preview_voice)) {
-                previewSelectedVoice("مرحباً، أنا جوكر. هذا نموذج لمعاينة الصوت المحدد.")
+                previewSelectedVoice("مرحباً، أنا جوكر. هذا نموذج لمعاينة الصوت المحدد.", cloud = true)
             }, lp(bottom = 6))
         }
         if (prefs.provider == "openai_realtime") {
@@ -1903,7 +1903,7 @@ class MainActivity : Activity() {
             }, lp(bottom = 6))
         }
         if (prefs.ttsMode == "system") {
-            val engines = settingsTtsPreview?.installedEngines().orEmpty()
+            val engines = listOf("" to getString(R.string.label_default_tts_engine)) + settingsTtsPreview?.installedEngines().orEmpty()
             val currentEngine = engines.firstOrNull { it.first == prefs.ttsEnginePkg }
             ttsExtra.addView(rowLabel(getString(R.string.label_android_tts_engine)), lp(top = 4, bottom = 6))
             ttsExtra.addView(pickerField(currentEngine?.second ?: getString(R.string.label_default_tts_engine)) {
@@ -1942,11 +1942,9 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun previewSelectedVoice(sample: String) {
-        settingsTtsPreview?.stop()
-        settingsTtsPreview?.release()
-        settingsTtsPreview = TtsEngine(this, prefs).also { preview ->
-            preview.speak(sample, force = true) { preview.release(); if (settingsTtsPreview === preview) settingsTtsPreview = null }
+    private fun previewSelectedVoice(sample: String, cloud: Boolean) {
+        settingsTtsPreview?.preview(sample, cloud) {
+            Toast.makeText(this@MainActivity, R.string.toast_voice_preview_done, Toast.LENGTH_SHORT).show()
         }
     }
 
