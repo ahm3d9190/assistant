@@ -952,7 +952,10 @@ class Agent(private val svc: AgentService) {
         if (obs == null) obs = look(task, n)
         task.lookNext = false
         if (obs.app.isNotBlank()) task.lastApp = obs.app
-        val appNote = svc.memory.noteFor(obs.pkg, obs.app)
+        val appNote = listOfNotNull(
+            svc.memory.noteFor(obs.pkg, obs.app),
+            svc.memory.knowledgePromptBlock().takeIf { it.isNotBlank() },
+        ).joinToString("\\n\\n").ifBlank { null }
         val useThinking = AdaptiveThinking.shouldThink(
             mode = prefs.thinkingMode,
             turnNumber = n,
