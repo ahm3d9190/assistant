@@ -11,18 +11,18 @@ fun localStr(key: String): String =
 
 android {
     buildFeatures { buildConfig = true }
-    namespace = "app.phonedive"
+    namespace = "app.joker"
     compileSdk = 37
     defaultConfig {
-        applicationId = "app.phonedive"
+        applicationId = "app.joker"
         minSdk = 30
         targetSdk = 36
         versionCode = 10
         versionName = "1.0.8"
         // Phones only. The x86 libraries are for emulators and added more than 110 MB.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
-        buildConfigField("String", "SEED_GEMINI_KEY", "\"${localStr("phonedive.gemini.key")}\"")
-        buildConfigField("String", "SEED_DEEPSEEK_KEY", "\"${localStr("phonedive.deepseek.key")}\"")
+        buildConfigField("String", "SEED_GEMINI_KEY", "\"${localStr("joker.gemini.key")}\"")
+        buildConfigField("String", "SEED_DEEPSEEK_KEY", "\"${localStr("joker.deepseek.key")}\"")
     }
     // People download the APK directly, so compress the libraries and the code inside it.
     packaging {

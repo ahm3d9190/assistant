@@ -1,4 +1,4 @@
 <voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:sessionService="app.phonedive.PhoneDiveAssistSessionService"
-    android:recognitionService="app.phonedive.UnusedRecognitionService"
+    android:sessionService="app.joker.JOKERAssistSessionService"
+    android:recognitionService="app.joker.UnusedRecognitionService"
     android:supportsAssist="true" />
