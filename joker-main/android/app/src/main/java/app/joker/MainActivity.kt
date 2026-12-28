@@ -105,6 +105,8 @@ class MainActivity : Activity() {
     private lateinit var ttsExtra: LinearLayout
     private lateinit var macrosContainer: LinearLayout
     private lateinit var notesContainer: LinearLayout
+    private lateinit var knowledgeContainer: LinearLayout
+    private var settingsTtsPreview: TtsEngine? = null
     private lateinit var advancedBody: LinearLayout
     private lateinit var advancedToggle: TextView
     private var showingSettings = false
@@ -557,7 +559,38 @@ class MainActivity : Activity() {
         noteCard.addView(saveNoteRow, lp(bottom = 8))
         notesContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         noteCard.addView(notesContainer)
-        advancedBody.addView(noteCard)
+        advancedBody.addView(noteCard, lp(bottom = 14))
+
+        // Personal Knowledge Base: user-managed reference material used by the AI.
+        val knowledgeCard = card()
+        knowledgeCard.addView(rowLabel(getString(R.string.label_knowledge_base)), lp(bottom = 6))
+        knowledgeCard.addView(mutedText(getString(R.string.hint_knowledge_base)), lp(bottom = 8))
+        val knowledgeTitle = cleanInput(getString(R.string.hint_knowledge_title), "")
+        val knowledgeContent = cleanInput(getString(R.string.hint_knowledge_content), "").apply {
+            isSingleLine = false
+            minLines = 3
+            maxLines = 8
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            gravity = Gravity.TOP or Gravity.START
+        }
+        knowledgeCard.addView(knowledgeTitle, lp(bottom = 6))
+        knowledgeCard.addView(knowledgeContent, lp(bottom = 8))
+        knowledgeCard.addView(pillButton(getString(R.string.btn_knowledge_add), accentBlue) {
+            val title = knowledgeTitle.text.toString().trim()
+            val body = knowledgeContent.text.toString().trim()
+            if (title.isBlank() || body.isBlank()) {
+                Toast.makeText(this, R.string.error_knowledge_required, Toast.LENGTH_SHORT).show()
+            } else {
+                memory.setKnowledge(title, body)
+                knowledgeTitle.setText("")
+                knowledgeContent.setText("")
+                renderMemory()
+                Toast.makeText(this, R.string.toast_knowledge_saved, Toast.LENGTH_SHORT).show()
+            }
+        }, lp(bottom = 8))
+        knowledgeContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        knowledgeCard.addView(knowledgeContainer)
+        advancedBody.addView(knowledgeCard)
 
         settingsPage.addView(advancedBody)
         settingsPage.addView(setupLink(getString(R.string.update_check, BuildConfig.VERSION_NAME)) { checkForUpdate(asked = true) }, lp(top = 14))
@@ -1831,7 +1864,51 @@ class MainActivity : Activity() {
             })
         }
         ttsExtra.removeAllViews()
+        if (prefs.ttsMode == "gemini_tts") {
+            val geminiVoices = listOf("Kore", "Puck", "Charon", "Fenrir", "Aoede", "Leda", "Orus", "Zephyr", "Callirrhoe", "Autonoe", "Enceladus", "Iapetus", "Umbriel", "Algieba", "Despina", "Erinome", "Algenib", "Rasalgethi", "Laomedeia", "Achernar", "Schedar", "Gacrux", "Pulcherrima", "Achird", "Zubenelgenubi", "Vindemiatrix", "Sadachbia", "Sadaltager", "Sulafat")
+            ttsExtra.addView(rowLabel(getString(R.string.label_cloud_voice)), lp(top = 4, bottom = 6))
+            ttsExtra.addView(pickerField(prefs.geminiVoice) {
+                AlertDialog.Builder(this, dialogTheme)
+                    .setTitle(getString(R.string.dialog_cloud_voice))
+                    .setSingleChoiceItems(geminiVoices.toTypedArray(), geminiVoices.indexOf(prefs.geminiVoice).coerceAtLeast(0)) { dialog, which ->
+                        dialog.dismiss()
+                        prefs.geminiVoice = geminiVoices[which]
+                        AgentService.instance?.applySettings()
+                        renderVoiceControls()
+                    }
+                    .setNegativeButton(getString(R.string.btn_cancel), null)
+                    .show()
+            }, lp(bottom = 6))
+            ttsExtra.addView(setupLink(getString(R.string.btn_preview_voice)) {
+                previewSelectedVoice("مرحباً، أنا جوكر. هذا نموذج لمعاينة الصوت المحدد.")
+            }, lp(bottom = 6))
+        }
         if (prefs.ttsMode == "system") {
+            val engines = settingsTtsPreview?.installedEngines().orEmpty()
+            val currentEngine = engines.firstOrNull { it.first == prefs.ttsEnginePkg }
+            ttsExtra.addView(rowLabel(getString(R.string.label_android_tts_engine)), lp(top = 4, bottom = 6))
+            ttsExtra.addView(pickerField(currentEngine?.second ?: getString(R.string.label_default_tts_engine)) {
+                val choices = engines
+                if (choices.isEmpty()) {
+                    Toast.makeText(this, R.string.error_no_tts_engines, Toast.LENGTH_LONG).show()
+                } else {
+                    val labels = choices.map { it.second }.toTypedArray()
+                    val selected = choices.indexOfFirst { it.first == prefs.ttsEnginePkg }.let { if (it < 0) 0 else it }
+                    AlertDialog.Builder(this, dialogTheme)
+                        .setTitle(getString(R.string.label_android_tts_engine))
+                        .setSingleChoiceItems(labels, selected) { dialog, which ->
+                            dialog.dismiss()
+                            prefs.ttsEnginePkg = choices[which].first
+                            AgentService.instance?.applySettings()
+                            renderVoiceControls()
+                        }
+                        .setNegativeButton(getString(R.string.btn_cancel), null)
+                        .show()
+                }
+            }, lp(bottom = 6))
+            ttsExtra.addView(setupLink(getString(R.string.btn_preview_voice)) {
+                previewSelectedVoice("مرحباً، أنا جوكر. هذا نموذج لمعاينة الصوت المحدد.")
+            }, lp(bottom = 6))
             ttsExtra.addView(TextView(this).apply {
                 text = getString(R.string.link_offline_voice)
                 textSize = 12.5f
@@ -1841,6 +1918,14 @@ class MainActivity : Activity() {
                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://k2-fsa.github.io/sherpa/onnx/tts/apk-engine.html")))
                 }
             })
+        }
+    }
+
+    private fun previewSelectedVoice(sample: String) {
+        settingsTtsPreview?.stop()
+        settingsTtsPreview?.release()
+        settingsTtsPreview = TtsEngine(this, prefs).also { preview ->
+            preview.speak(sample, force = true) { preview.release(); if (settingsTtsPreview === preview) settingsTtsPreview = null }
         }
     }
 
@@ -1922,6 +2007,42 @@ class MainActivity : Activity() {
                 setOnClickListener { memory.setAppNote(k, ""); renderMemory() }
             })
             notesContainer.addView(r)
+        }
+
+        knowledgeContainer.removeAllViews()
+        val knowledge = memory.allKnowledge()
+        if (knowledge.isEmpty()) knowledgeContainer.addView(mutedText(getString(R.string.empty_knowledge)))
+        else knowledge.forEach { (title, body) ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(5f), 0, dp(5f)) }
+            row.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+                addView(TextView(this@MainActivity).apply { text = title; textSize = 13.5f; setTypeface(typeface, Typeface.BOLD); setTextColor(textPrimary) })
+                addView(TextView(this@MainActivity).apply { text = body; textSize = 12f; setTextColor(textMuted); maxLines = 3; ellipsize = android.text.TextUtils.TruncateAt.END }, lp(top = 2))
+                setOnClickListener {
+                    val editor = EditText(this@MainActivity).apply {
+                        setText(body); minLines = 4; maxLines = 10; gravity = Gravity.TOP
+                    }
+                    AlertDialog.Builder(this@MainActivity, dialogTheme)
+                        .setTitle(getString(R.string.dialog_edit_knowledge, title))
+                        .setView(editor)
+                        .setPositiveButton(getString(R.string.btn_save)) { _, _ -> memory.setKnowledge(title, editor.text.toString()); renderMemory() }
+                        .setNegativeButton(getString(R.string.btn_cancel), null)
+                        .show()
+                }
+            })
+            row.addView(TextView(this).apply {
+                text = "✕"; textSize = 14f; setTextColor(accentRed); setPaddingRelative(dp(10f), dp(6f), dp(4f), dp(6f))
+                setOnClickListener {
+                    AlertDialog.Builder(this@MainActivity, dialogTheme)
+                        .setMessage(getString(R.string.confirm_delete_knowledge, title))
+                        .setNegativeButton(getString(R.string.btn_cancel), null)
+                        .setPositiveButton(getString(R.string.btn_remove)) { _, _ -> memory.deleteKnowledge(title); renderMemory() }
+                        .show()
+                }
+            })
+            knowledgeContainer.addView(row)
+            knowledgeContainer.addView(divider())
         }
     }
 
