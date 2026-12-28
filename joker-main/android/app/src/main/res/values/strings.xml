@@ -462,4 +462,5 @@
     <string name="label_default_tts_engine">Android default engine</string>
     <string name="btn_preview_voice">Preview voice</string>
     <string name="error_no_tts_engines">No installed text-to-speech engines were found.</string>
+    <string name="toast_voice_preview_done">Voice preview finished.</string>
 </resources>
