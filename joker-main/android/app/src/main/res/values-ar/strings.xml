@@ -463,4 +463,5 @@
     <string name="btn_preview_voice">معاينة الصوت</string>
     <string name="error_no_tts_engines">لم يتم العثور على محركات تحويل النص إلى كلام مثبتة.</string>
     <string name="toast_voice_preview_done">انتهت معاينة الصوت.</string>
+    <string name="label_openai_voice">صوت OpenAI</string>
 </resources>
