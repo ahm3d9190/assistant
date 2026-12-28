@@ -1867,7 +1867,7 @@ class MainActivity : Activity() {
             })
         }
         ttsExtra.removeAllViews()
-        {
+        run {
             val geminiVoices = listOf("Kore", "Puck", "Charon", "Fenrir", "Aoede", "Leda", "Orus", "Zephyr", "Callirrhoe", "Autonoe", "Enceladus", "Iapetus", "Umbriel", "Algieba", "Despina", "Erinome", "Algenib", "Rasalgethi", "Laomedeia", "Achernar", "Schedar", "Gacrux", "Pulcherrima", "Achird", "Zubenelgenubi", "Vindemiatrix", "Sadachbia", "Sadaltager", "Sulafat")
             ttsExtra.addView(rowLabel(getString(R.string.label_cloud_voice)), lp(top = 4, bottom = 6))
             ttsExtra.addView(pickerField(prefs.geminiVoice) {
@@ -1928,7 +1928,7 @@ class MainActivity : Activity() {
                 }
             }, lp(bottom = 6))
             ttsExtra.addView(setupLink(getString(R.string.btn_preview_voice)) {
-                previewSelectedVoice("مرحباً، أنا جوكر. هذا نموذج لمعاينة الصوت المحدد.")
+                previewSelectedVoice("مرحباً، أنا جوكر. هذا نموذج لمعاينة الصوت المحدد.", cloud = false)
             }, lp(bottom = 6))
             ttsExtra.addView(TextView(this).apply {
                 text = getString(R.string.link_offline_voice)
