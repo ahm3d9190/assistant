@@ -90,11 +90,12 @@ class TtsEngine(private val context: Context, private val prefs: Prefs) {
         stop()
         speaking = true
         onDone = after
+        if (mode == "gemini_tts" && prefs.geminiKey.isNullOrBlank()) { finish(); return }
         val useGemini = (mode == "gemini_tts" || (force && prefs.geminiKey != null)) && !prefs.geminiKey.isNullOrBlank()
         if (useGemini) {
             playJob = scope.launch {
                 val ok = speakGemini(text)
-                if (!ok) finish() else finish()
+                finish()
             }
         } else {
             main.post { speakSystem(text) }
