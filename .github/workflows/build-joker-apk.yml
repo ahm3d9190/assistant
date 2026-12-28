@@ -7,6 +7,12 @@ on:
     paths:
       - "joker-main/android/**"
       - ".github/workflows/build-joker-apk.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "joker-main/android/**"
+      - ".github/workflows/build-joker-apk.yml"
   workflow_dispatch:
 
 permissions:

@@ -445,4 +445,23 @@
     <string name="about_openrouter">Hundreds of models with one key.</string>
     <string name="about_claude">Runs through the Claude bridge on your computer.</string>
     <string name="sheet_use">Use %1$s</string>
+
+    <string name="label_knowledge_base">Knowledge base</string>
+    <string name="hint_knowledge_base">Add your own information and references for JOKER to use when answering relevant questions.</string>
+    <string name="hint_knowledge_title">Knowledge title</string>
+    <string name="hint_knowledge_content">Enter your information or text here</string>
+    <string name="btn_knowledge_add">Add to knowledge base</string>
+    <string name="empty_knowledge">No knowledge entries yet.</string>
+    <string name="error_knowledge_required">Enter both a title and content.</string>
+    <string name="toast_knowledge_saved">Knowledge saved.</string>
+    <string name="dialog_edit_knowledge">Edit: %1$s</string>
+    <string name="confirm_delete_knowledge">Delete “%1$s” from the knowledge base?</string>
+    <string name="label_cloud_voice">Cloud voice</string>
+    <string name="dialog_cloud_voice">Choose a Gemini voice</string>
+    <string name="label_android_tts_engine">Installed speech engine</string>
+    <string name="label_default_tts_engine">Android default engine</string>
+    <string name="btn_preview_voice">Preview voice</string>
+    <string name="error_no_tts_engines">No installed text-to-speech engines were found.</string>
+    <string name="toast_voice_preview_done">Voice preview finished.</string>
+    <string name="label_openai_voice">OpenAI voice</string>
 </resources>

@@ -445,4 +445,23 @@
     <string name="about_openrouter">مئات النماذج بمفتاح واحد.</string>
     <string name="about_claude">يعمل عبر جسر Claude على حاسوبك.</string>
     <string name="sheet_use">استخدم %1$s</string>
+
+    <string name="label_knowledge_base">قاعدة المعرفة</string>
+    <string name="hint_knowledge_base">أضف معلوماتك ومراجعك الخاصة ليستخدمها JOKER عند الإجابة عن الأسئلة ذات الصلة.</string>
+    <string name="hint_knowledge_title">عنوان المعلومة</string>
+    <string name="hint_knowledge_content">اكتب المعلومات أو النص هنا</string>
+    <string name="btn_knowledge_add">إضافة إلى قاعدة المعرفة</string>
+    <string name="empty_knowledge">لا توجد معلومات محفوظة بعد.</string>
+    <string name="error_knowledge_required">أدخل العنوان والمحتوى أولاً.</string>
+    <string name="toast_knowledge_saved">تم حفظ المعلومة.</string>
+    <string name="dialog_edit_knowledge">تعديل: %1$s</string>
+    <string name="confirm_delete_knowledge">هل تريد حذف «%1$s» من قاعدة المعرفة؟</string>
+    <string name="label_cloud_voice">الصوت السحابي</string>
+    <string name="dialog_cloud_voice">اختر صوت Gemini</string>
+    <string name="label_android_tts_engine">محرك الصوت المثبت</string>
+    <string name="label_default_tts_engine">محرك Android الافتراضي</string>
+    <string name="btn_preview_voice">معاينة الصوت</string>
+    <string name="error_no_tts_engines">لم يتم العثور على محركات تحويل النص إلى كلام مثبتة.</string>
+    <string name="toast_voice_preview_done">انتهت معاينة الصوت.</string>
+    <string name="label_openai_voice">صوت OpenAI</string>
 </resources>

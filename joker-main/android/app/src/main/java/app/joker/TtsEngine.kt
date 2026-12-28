@@ -90,12 +90,27 @@ class TtsEngine(private val context: Context, private val prefs: Prefs) {
         stop()
         speaking = true
         onDone = after
+        if (mode == "gemini_tts" && prefs.geminiKey.isNullOrBlank()) { finish(); return }
         val useGemini = (mode == "gemini_tts" || (force && prefs.geminiKey != null)) && !prefs.geminiKey.isNullOrBlank()
         if (useGemini) {
             playJob = scope.launch {
-                val ok = speakGemini(text)
-                if (!ok) main.post { speakSystem(text) } else finish()
+                speakGemini(text)
+                finish()
             }
+        } else {
+            main.post { speakSystem(text) }
+        }
+    }
+
+    /** Preview the selected cloud or Android voice without changing the user's reply mode. */
+    fun preview(text: String, cloud: Boolean, after: (() -> Unit)? = null) {
+        if (text.isBlank()) { after?.invoke(); return }
+        stop()
+        speaking = true
+        onDone = after
+        if (cloud) {
+            if (prefs.geminiKey.isNullOrBlank()) { finish(); return }
+            playJob = scope.launch { speakGemini(text); finish() }
         } else {
             main.post { speakSystem(text) }
         }
