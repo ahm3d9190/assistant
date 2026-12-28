@@ -1774,6 +1774,7 @@ class MainActivity : Activity() {
     // ---- Segmented Voice & TTS Controls ----
 
     private fun renderVoiceControls() {
+        if (settingsTtsPreview == null) settingsTtsPreview = TtsEngine(this, prefs)
         micBar.removeAllViews()
         listOf(
             "smart" to getString(R.string.mic_smart),
@@ -1864,7 +1865,7 @@ class MainActivity : Activity() {
             })
         }
         ttsExtra.removeAllViews()
-        if (prefs.ttsMode == "gemini_tts") {
+        {
             val geminiVoices = listOf("Kore", "Puck", "Charon", "Fenrir", "Aoede", "Leda", "Orus", "Zephyr", "Callirrhoe", "Autonoe", "Enceladus", "Iapetus", "Umbriel", "Algieba", "Despina", "Erinome", "Algenib", "Rasalgethi", "Laomedeia", "Achernar", "Schedar", "Gacrux", "Pulcherrima", "Achird", "Zubenelgenubi", "Vindemiatrix", "Sadachbia", "Sadaltager", "Sulafat")
             ttsExtra.addView(rowLabel(getString(R.string.label_cloud_voice)), lp(top = 4, bottom = 6))
             ttsExtra.addView(pickerField(prefs.geminiVoice) {
