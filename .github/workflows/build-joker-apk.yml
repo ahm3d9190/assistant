@@ -50,8 +50,8 @@ jobs:
               n = s.replace("PhoneDive", "JOKER").replace("PHONEDIVE", "JOKER").replace("phonedive", "joker")
               # Normalize Arabic developer-credit values while preserving XML tags.
               n = re.sub(
-                  r'(<string\\b[^>]*>)[^<]*(?:المطور|تم\\s+تطوير|تم\\s+تطويره)[^<]*(</string>)',
-                  r'\\1تم التطوير بواسطة المهندس احمد الطويل.\\2',
+                  r'(<string\b[^>]*>)[^<]*(?:المطور|تم\s+تطوير|تم\s+تطويره)[^<]*(</string>)',
+                  r'\1تم التطوير بواسطة المهندس احمد الطويل.\2',
                   n
               )
               if n != s:
