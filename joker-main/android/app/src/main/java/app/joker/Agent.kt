@@ -955,7 +955,7 @@ class Agent(private val svc: AgentService) {
         val appNote = listOfNotNull(
             svc.memory.noteFor(obs.pkg, obs.app),
             svc.memory.knowledgePromptBlock().takeIf { it.isNotBlank() },
-        ).joinToString("\\n\\n").ifBlank { null }
+        ).joinToString("\n\n").ifBlank { null }
         val useThinking = AdaptiveThinking.shouldThink(
             mode = prefs.thinkingMode,
             turnNumber = n,
