@@ -94,7 +94,7 @@ class TtsEngine(private val context: Context, private val prefs: Prefs) {
         if (useGemini) {
             playJob = scope.launch {
                 val ok = speakGemini(text)
-                if (!ok) main.post { speakSystem(text) } else finish()
+                if (!ok) finish() else finish()
             }
         } else {
             main.post { speakSystem(text) }
