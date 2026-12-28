@@ -813,6 +813,8 @@ class MainActivity : Activity() {
             backCallbackRegistered = false
         }
         scope.cancel()
+        settingsTtsPreview?.release()
+        settingsTtsPreview = null
         super.onDestroy()
     }
 
